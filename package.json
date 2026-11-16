@@ -1,0 +1,31 @@
+{
+  "name": "consensus-code-repair",
+  "version": "1.0.0",
+  "description": "Autonomous multi-agent lifecycle for holistic codebase auditing, root-cause fault localization, and consensus-driven remediation.",
+  "main": "SKILL.md",
+  "scripts": {
+    "test": "python3 -m unittest discover tests -v"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mrlucifer006/consensus-code-repair.git"
+  },
+  "keywords": [
+    "antigravity",
+    "agent-skill",
+    "gemini-skill",
+    "claude-skill",
+    "code-audit",
+    "ast-analysis",
+    "consensus-repair",
+    "multi-agent-debate",
+    "guardrails",
+    "swe-debate"
+  ],
+  "author": "mrlucifer006 <sanjaims103@gmail.com>",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/mrlucifer006/consensus-code-repair/issues"
+  },
+  "homepage": "https://github.com/mrlucifer006/consensus-code-repair#readme"
+}

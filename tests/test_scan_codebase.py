@@ -2,6 +2,7 @@
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -102,8 +103,16 @@ class TestScanCodebase(unittest.TestCase):
         test_file.write_text("import sys\nprint('hello')\n", encoding="utf-8")
 
         output_json = self.workspace / "findings.json"
-        ret = os.system(f"{sys.executable} {SCRIPTS_DIR}/scan_codebase.py {self.workspace} {output_json} > /dev/null 2>&1")
-        self.assertEqual(ret, 0)
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPTS_DIR / "scan_codebase.py"), str(self.workspace), str(output_json)],
+            capture_output=True,
+            text=True
+        )
+        self.assertEqual(
+            proc.returncode,
+            0,
+            msg=f"CLI failed with error code {proc.returncode}.\nSTDOUT: {proc.stdout}\nSTDERR: {proc.stderr}"
+        )
         self.assertTrue(output_json.exists())
 
         with open(output_json, "r", encoding="utf-8") as f:

@@ -344,9 +344,9 @@ class CodeVisitor(ast.NodeVisitor):
 def scan_file(file_path, root_dir):
     findings = []
     try:
-        rel_path = str(file_path.relative_to(root_dir))
+        rel_path = file_path.relative_to(root_dir).as_posix()
     except ValueError:
-        rel_path = str(file_path)
+        rel_path = file_path.as_posix()
 
     try:
         with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
@@ -449,7 +449,7 @@ def scan_project(root_dir="."):
                 file_path = Path(dirpath) / filename
                 if file_path.suffix in {".py", ".js", ".ts", ".jsx", ".tsx", ".sh", ".json", ".yaml", ".yml", ".env"}:
                     findings, syms = scan_file(file_path, root)
-                    rel_name = str(file_path.relative_to(root))
+                    rel_name = file_path.relative_to(root).as_posix()
                     for s in syms:
                         global_symbol_files.setdefault(s, set()).add(rel_name)
                     all_findings.extend(findings)

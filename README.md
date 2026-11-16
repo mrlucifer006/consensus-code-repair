@@ -1,7 +1,7 @@
 # Consensus Code Repair 🛡️⚖️
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python: 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
+[![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![CI Status](https://github.com/mrlucifer006/consensus-code-repair/actions/workflows/ci.yml/badge.svg)](https://github.com/mrlucifer006/consensus-code-repair/actions)
 [![Agent Skill](https://img.shields.io/badge/Skill-Antigravity%20%7C%20Agents-blueviolet.svg)](https://github.com/mrlucifer006/consensus-code-repair)
 

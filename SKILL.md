@@ -1,16 +1,9 @@
 ---
 name: consensus-code-repair
 description: >-
-  Autonomous multi-agent lifecycle for holistic codebase auditing, root-cause fault
-  localization, and consensus-driven remediation. Runs a static call-graph and AST
-  pre-scanner plus an independent read-only auditor to detect dead code, logic bugs,
-  resource leaks, and security vulnerabilities. Triages issues by blast radius and
-  severity (fast-path cleanup for low-risk dead code vs. parallel Alpha/Beta proposals
-  with adversarial cross-critique for bugs and vulnerabilities), arbitrates fixes using
-  live web documentation and weighted scoring, verifies patches with automatic regression
-  rollback guardrails, and logs the full audit trail to AUDIT_REPORT.md and
-  audit_report.json. Use whenever a milestone is completed, before deployment, or when
-  asked to audit, harden, debug, or repair a codebase.
+  Audits codebases for security vulnerabilities, logic bugs, and dead code,
+  then generates competing repair proposals evaluated by an arbiter to apply
+  verified, regression-safe fixes with automatic rollback.
 ---
 
 # Consensus Code Repair: Autonomous Audit & Multi-Agent Remediation

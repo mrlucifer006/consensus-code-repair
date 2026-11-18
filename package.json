@@ -1,7 +1,7 @@
 {
   "name": "consensus-code-repair",
   "version": "1.0.0",
-  "description": "Autonomous multi-agent lifecycle for holistic codebase auditing, root-cause fault localization, and consensus-driven remediation.",
+  "description": "Audits codebases for security vulnerabilities, logic bugs, and dead code, then generates competing repair proposals evaluated by an arbiter to apply verified, regression-safe fixes.",
   "main": "SKILL.md",
   "scripts": {
     "test": "python3 -m unittest discover tests -v"

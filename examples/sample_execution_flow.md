@@ -1,66 +1,86 @@
 # Example Workflow: Running Consensus Code Repair
 
-This walkthrough demonstrates how an agent executes the 5-phase `consensus-code-repair` pipeline on an audio/video surveillance service (`QuietScan`).
+This walkthrough shows an agent running the 5-phase `consensus-code-repair` pipeline on a polyglot product, `QuietScan`: a Flutter mobile app (`app/`), a Python Flask API (`server/`), and a small C audio plugin (`native/`).
 
-## Phase 1: AST & Call-Graph Pre-Scan + Auditor Verification
+In the commands, `ccr` is `bash <skill-dir>/scripts/ccr` (macOS/Linux) or `<skill-dir>\scripts\ccr.cmd` (Windows).
+
+## Phase 1: Multi-Language Scan + Auditor Verification
 
 1. **Run the Static Scanner & Import Findings**:
    ```bash
-   # Use the path to your skill scripts directory:
-   python3 <skill-dir>/scripts/scan_codebase.py . /tmp/scan_findings.json
-   python3 <skill-dir>/scripts/report_manager.py import /tmp/scan_findings.json
+   ccr scan . scan_findings.json
+   # Scan complete. Found 6 potential issues across '.' (57 files: c=2, config=9, dart=31, python=15).
+   ccr import scan_findings.json
    ```
 
 2. **Auditor Inspection & Triage**:
-   - `ISSUE-001` (`vulnerabilities`, `Critical`, `FULL_DEBATE`, Blast Radius: 2 files): Flask `app.run(debug=True, host='0.0.0.0')` in `app.py:88`.
-   - `ISSUE-002` (`bugs`, `High`, `FULL_DEBATE`, Blast Radius: 1 file): `cap = cv2.VideoCapture(0)` in `sound.py:34` acquired without `.release()` in a `finally` block or context manager.
-   - `ISSUE-003` (`dead_code`, `Low`, `FAST_PATH`, Confidence: `0.95`, Blast Radius: 1 file): Unused `import tempfile` in `app.py:4`.
-   - *False-Positive Filtered*: `@app.route("/health")` had 0 internal Python callers in the AST, but the Auditor recognized the Flask route decorator and kept it out of the dead-code list.
+   - `ISSUE-001` (`vulnerabilities`, `Critical`, `FULL_DEBATE`, rule `py.flask-debug-public`): `app.run(debug=True, host='0.0.0.0')` in `server/app.py:88`.
+   - `ISSUE-002` (`bugs`, `High`, `FULL_DEBATE`, rule `dart.lifecycle-leak`): `final _search = TextEditingController();` in `app/lib/screens/search.dart:21` is never disposed.
+   - `ISSUE-003` (`bugs`, `Medium`, `FULL_DEBATE`, rule `dart.async-gap`): `Navigator.push(context, ...)` after `await api.login()` with no `mounted` check in `app/lib/screens/login.dart:57`.
+   - `ISSUE-004` (`bugs`, `Critical`, `FULL_DEBATE`, rule `c.double-free`): `free(frame)` reached twice on the error path in `native/src/decoder.c:142`.
+   - `ISSUE-005` (`vulnerabilities`, `Medium`, `FULL_DEBATE`, rule `android.cleartext-traffic`): `android:usesCleartextTraffic="true"` in `app/android/app/src/main/AndroidManifest.xml:6`.
+   - `ISSUE-006` (`dead_code`, `Low`, `FAST_PATH`, Confidence `0.95`, rule `py.unused-import`): unused `import tempfile` in `server/app.py:4`.
+   - *False positive filtered*: `_onPlatformMessage()` in `app/lib/native_bridge.dart` was flagged `dart.orphan-private`, but the Auditor found it registered through a `MethodChannel` handler built by code generation and marked the finding as not an issue.
 
 ## Phase 2: Triage Routing & Dual Independent Proposals
 
-- `ISSUE-003` is routed to `FAST_PATH` (no multi-agent debate overhead needed).
-- `ISSUE-001` and `ISSUE-002` are routed to `FULL_DEBATE`:
+- `ISSUE-006` goes to `FAST_PATH` (no multi-agent debate needed).
+- The rest go to `FULL_DEBATE`:
 
 ```bash
-# Proposer Alpha logs conservative fixes
-python3 <skill-dir>/scripts/report_manager.py propose-alpha ISSUE-001 \
-  --desc "Read FLASK_DEBUG from env (default False) and bind host via env variable." \
-  --critique "Zero caller changes; Beta's WSGI rewrite requires changing Dockerfile entrypoint."
+# Proposer Alpha: conservative fixes
+ccr propose-alpha ISSUE-002 \
+  --desc "Override dispose() in _SearchState and call _search.dispose() before super.dispose()." \
+  --critique "Four-line change; Beta's form-controller abstraction touches every screen."
 
-python3 <skill-dir>/scripts/report_manager.py propose-alpha ISSUE-002 \
-  --desc "Wrap capture loop in try...finally: cap.release()." \
-  --critique "Minimal 3-line change; avoids introducing a new wrapper class."
+ccr propose-alpha ISSUE-004 \
+  --desc "Set frame = NULL right after the first free() and guard the cleanup label." \
+  --critique "Minimal and ABI-neutral; Beta's ownership refactor changes the decoder API."
 
-# Proposer Beta logs structural fixes
-python3 <skill-dir>/scripts/report_manager.py propose-beta ISSUE-001 \
-  --desc "Replace dev server with Waitress/Gunicorn production entrypoint and validated config dataclass." \
-  --critique "Eliminates Werkzeug debugger exposure entirely in production containers."
+# Proposer Beta: structural fixes
+ccr propose-beta ISSUE-002 \
+  --desc "Introduce a FormControllers mixin that owns and disposes every controller of a State." \
+  --critique "Alpha fixes one screen while 11 others repeat the pattern."
 
-python3 <skill-dir>/scripts/report_manager.py propose-beta ISSUE-002 \
-  --desc "Create a VideoCaptureContext context manager (__enter__/__exit__) for RAII cleanup." \
-  --critique "Prevents future camera handle leaks across all stream consumers."
+ccr propose-beta ISSUE-004 \
+  --desc "Single-exit cleanup: one goto cleanup label that frees each buffer exactly once." \
+  --critique "Alpha's NULL assignment hides the double free but keeps two release sites."
 ```
 
 ## Phase 3 & 4: Web-Verified Arbitration, Patching & Guardrail Check
 
-The Arbiter verifies Flask and OpenCV documentation online, scores the proposals, applies the fixes, runs `pytest`, and logs the decisions:
+The Arbiter checks the Flutter `State.dispose` docs and the SEI CERT C rule MEM30-C, scores the proposals, applies the patches, and runs each ecosystem's checks:
 
 ```bash
-python3 <skill-dir>/scripts/report_manager.py arbitrate ISSUE-001 \
+ccr arbitrate ISSUE-002 \
   --winner hybrid \
-  --rationale "Combined Alpha's env-gated debug=False default with Beta's Waitress production server entrypoint." \
-  --citations "https://flask.palletsprojects.com/en/stable/deploying/,https://waitress.readthedocs.io/" \
-  --patch-notes "Disabled debug mode by default and configured waitress.serve() for production." \
-  --verify-cmd "pytest tests/test_app.py" \
-  --security-score 98 --compat-score 95 --standards-score 96 --maint-score 94
+  --rationale "Alpha's local dispose() now; Beta's mixin adopted for new screens only." \
+  --citations "https://api.flutter.dev/flutter/widgets/State/dispose.html" \
+  --patch-notes "flutter analyze clean; flutter test 48/48 passing." \
+  --verify-cmd "flutter analyze && flutter test" \
+  --security-score 90 --compat-score 98 --standards-score 96 --maint-score 93
+
+ccr arbitrate ISSUE-004 \
+  --winner beta \
+  --rationale "Single-exit cleanup removes the duplicate release path entirely." \
+  --citations "https://wiki.sei.cmu.edu/confluence/display/c/MEM30-C.+Do+not+access+freed+memory" \
+  --patch-notes "ASan build and ctest pass; re-scan shows 0 findings in decoder.c." \
+  --verify-cmd "cmake --build build && ctest --test-dir build" \
+  --security-score 98 --compat-score 92 --standards-score 97 --maint-score 95
+```
+
+If a patch breaks the build or tests, revert it and record the lesson:
+
+```bash
+ccr rollback ISSUE-001 "server tests failed: waitress not installed in CI image" \
+  --guardrail "Production server dependencies must be added to requirements.txt in the same patch."
 ```
 
 ## Phase 5: Final Report & Visual Dashboard Rendering
 
 ```bash
-# Re-renders both AUDIT_REPORT.md and the visual dashboard AUDIT_REPORT.html
-python3 <skill-dir>/scripts/report_manager.py render
+# Re-renders AUDIT_REPORT.md and the visual dashboard AUDIT_REPORT.html
+ccr render
 ```
 
-Opening `AUDIT_REPORT.html` in any browser displays the interactive Chart.js graphs (defect taxonomy, risk profile, strategy distribution), real-time KPI metrics, and filterable finding cards with syntax-highlighted diffs.
+Opening `AUDIT_REPORT.html` in a browser shows the interactive Chart.js graphs (defect taxonomy, risk profile, strategy distribution), KPI metrics, the issues-per-language breakdown, and filterable finding cards with diffs.

@@ -1,0 +1,8 @@
+* text=auto
+# Shell launchers must keep LF endings or the shebang breaks on Linux/macOS.
+scripts/ccr text eol=lf
+*.sh text eol=lf
+*.cmd text eol=crlf
+*.pdf binary
+*.pptx binary
+*.zip binary

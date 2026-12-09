@@ -1,0 +1,38 @@
+[package]
+name = "consensus-code-repair"
+version = "2.0.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Multi-language static audit engine and consensus remediation ledger for the consensus-code-repair agent skill."
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/mrlucifer006/consensus-code-repair"
+keywords = ["static-analysis", "code-audit", "security", "agent-skill", "linter"]
+categories = ["development-tools", "command-line-utilities"]
+exclude = ["*.pdf", "*.pptx", "*.zip"]
+
+[lib]
+name = "ccr_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ccr"
+path = "src/main.rs"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4.5", features = ["derive"] }
+rayon = "1.10"
+regex = "1.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+walkdir = "2.5"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+strip = true

@@ -1,3 +1,7 @@
+# Rust build output and locally installed binaries
+/target/
+/bin/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

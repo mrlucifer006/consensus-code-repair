@@ -1,10 +1,11 @@
 {
   "name": "consensus-code-repair",
-  "version": "1.0.0",
-  "description": "Audits codebases for security vulnerabilities, logic bugs, and dead code, then generates competing repair proposals evaluated by an arbiter to apply verified, regression-safe fixes.",
+  "version": "2.0.0",
+  "description": "Multi-language codebase audit (Python, JavaScript/TypeScript, Dart/Flutter, Java, C, C++ and secrets in any language) with competing repair proposals evaluated by an arbiter to apply verified, regression-safe fixes.",
   "main": "SKILL.md",
   "scripts": {
-    "test": "python3 -m unittest discover tests -v"
+    "build": "cargo build --release",
+    "test": "cargo test"
   },
   "repository": {
     "type": "git",
@@ -16,7 +17,16 @@
     "gemini-skill",
     "claude-skill",
     "code-audit",
-    "ast-analysis",
+    "static-analysis",
+    "rust",
+    "python",
+    "flutter",
+    "dart",
+    "java",
+    "javascript",
+    "typescript",
+    "c",
+    "cpp",
     "consensus-repair",
     "multi-agent-debate",
     "guardrails",

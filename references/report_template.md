@@ -1,6 +1,6 @@
 # Audit & Remediation Report Schema
 
-This document specifies the structure of `audit_report.json`, `AUDIT_REPORT.md`, and `AUDIT_REPORT.html` managed by `scripts/report_manager.py`.
+This document specifies the structure of `audit_report.json`, `AUDIT_REPORT.md`, and `AUDIT_REPORT.html` managed by the `ccr` ledger commands (`init`, `import`, `add-issue`, `propose-alpha`, `propose-beta`, `arbitrate`, `rollback`, `render`).
 
 ---
 
@@ -61,6 +61,9 @@ This document specifies the structure of `audit_report.json`, `AUDIT_REPORT.md`,
           },
           "file": { "type": "string" },
           "line": { "type": "integer" },
+          "symbol": { "type": ["string", "null"] },
+          "language": { "type": "string", "description": "Optional. Source language from ccr scan (python, javascript, typescript, dart, java, c, cpp, config, ...)" },
+          "rule_id": { "type": "string", "description": "Optional. Scanner rule that produced the issue, e.g. dart.async-gap" },
           "title": { "type": "string" },
           "details": { "type": "string" },
           "status": { "type": "string", "enum": ["OPEN", "IN_REVIEW", "RESOLVED", "REVERTED"] },
@@ -132,7 +135,7 @@ This document specifies the structure of `audit_report.json`, `AUDIT_REPORT.md`,
 
 ## 3. Interactive Visual Dashboard (`AUDIT_REPORT.html`)
 
-Whenever `report_manager.py` renders or updates the audit ledger, it simultaneously generates `AUDIT_REPORT.html` alongside `AUDIT_REPORT.md`.
+Whenever `ccr` renders or updates the audit ledger, it simultaneously generates `AUDIT_REPORT.html` alongside `AUDIT_REPORT.md`.
 
 ### Dashboard Visual Features
 - **Chart.js Visual Telemetry**:

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consensus Code Repair - Visual Audit Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { slate: { 850: '#151f32', 950: '#070d19' } } } }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 100%);
+            min-height: 100vh;
+            color: #f1f5f9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        .chart-container { position: relative; height: 220px; width: 100%; }
+    </style>
+</head>
+<body class="p-4 sm:p-6 lg:p-8 custom-scrollbar">
+
+    <div class="max-w-7xl mx-auto space-y-8">
+
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row md:items-center md:justify-between pb-6 border-b border-slate-700/60 gap-4">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-xs uppercase tracking-widest font-mono text-emerald-400 font-bold">Consensus Code Repair Engine</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Codebase Audit &amp; Consensus Remediation Ledger</h1>
+                <p class="text-xs text-slate-400 mt-1">Phase-gated 5-stage lifecycle: Multi-Language Static Scan &rarr; Triage &rarr; Competitive Debate &rarr; Web Arbitration &rarr; Rollback Guardrails</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                <div class="bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+                    <span class="text-slate-400">Created:</span> <span class="text-slate-200">%%CREATED%%</span>
+                </div>
+                <div class="bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+                    <span class="text-slate-400">Updated:</span> <span class="text-slate-200">%%UPDATED%%</span>
+                </div>
+                <div class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-lg font-bold">
+                    Status: %%STATUS%%
+                </div>
+            </div>
+        </header>
+
+        <!-- KPI Metrics Grid -->
+        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+            <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 shadow-sm backdrop-blur">
+                <span class="text-xs text-slate-400 font-medium">Total Issues</span>
+                <div class="text-2xl sm:text-3xl font-extrabold text-white mt-1">%%TOTAL%%</div>
+                <div class="text-[10px] text-slate-400 mt-1">Identified across repo</div>
+            </div>
+            <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 shadow-sm backdrop-blur">
+                <span class="text-xs text-red-400 font-medium">Vulnerabilities</span>
+                <div class="text-2xl sm:text-3xl font-extrabold text-red-400 mt-1">%%VULNS%%</div>
+                <div class="text-[10px] text-slate-400 mt-1">%%CRITICAL%% Critical, %%HIGH%% High</div>
+            </div>
+            <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 shadow-sm backdrop-blur">
+                <span class="text-xs text-amber-400 font-medium">Logic &amp; Bugs</span>
+                <div class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1">%%BUGS%%</div>
+                <div class="text-[10px] text-slate-400 mt-1">Runtime &amp; Leaks</div>
+            </div>
+            <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 shadow-sm backdrop-blur">
+                <span class="text-xs text-blue-400 font-medium">Dead Code</span>
+                <div class="text-2xl sm:text-3xl font-extrabold text-blue-400 mt-1">%%DEAD%%</div>
+                <div class="text-[10px] text-slate-400 mt-1">Unused symbols &amp; blocks</div>
+            </div>
+            <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 shadow-sm backdrop-blur">
+                <span class="text-xs text-emerald-400 font-medium">Resolved</span>
+                <div class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">%%RESOLVED%%</div>
+                <div class="text-[10px] text-slate-400 mt-1">%%RATE%%% success rate</div>
+            </div>
+            <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 shadow-sm backdrop-blur">
+                <span class="text-xs text-rose-400 font-medium">Rollbacks Prevented</span>
+                <div class="text-2xl sm:text-3xl font-extrabold text-rose-400 mt-1">%%REVERTED%%</div>
+                <div class="text-[10px] text-slate-400 mt-1">AgentGuard triggers</div>
+            </div>
+        </section>
+
+        %%LANGUAGES%%
+
+        <!-- Visual Analytics Charts Row -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div class="bg-slate-800/70 border border-slate-700/70 rounded-xl p-5 shadow-lg backdrop-blur">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Defect Taxonomy</h3>
+                    <span class="text-xs text-slate-400 font-mono">By Category</span>
+                </div>
+                <div class="chart-container"><canvas id="categoryChart"></canvas></div>
+            </div>
+            <div class="bg-slate-800/70 border border-slate-700/70 rounded-xl p-5 shadow-lg backdrop-blur">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Severity Distribution</h3>
+                    <span class="text-xs text-slate-400 font-mono">Risk Profile</span>
+                </div>
+                <div class="chart-container"><canvas id="severityChart"></canvas></div>
+            </div>
+            <div class="bg-slate-800/70 border border-slate-700/70 rounded-xl p-5 shadow-lg backdrop-blur">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Arbiter Strategy Consensus</h3>
+                    <span class="text-xs text-slate-400 font-mono">Selected Models</span>
+                </div>
+                <div class="chart-container"><canvas id="strategyChart"></canvas></div>
+            </div>
+        </section>
+
+        <!-- Guardrail Lessons (if present) -->
+        %%GUARDRAILS%%
+
+        <!-- Findings Ledger Controls -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2 border-b border-slate-700/50">
+                <div>
+                    <h2 class="text-lg font-bold text-white tracking-tight">Audit Findings &amp; Remediation Ledger</h2>
+                    <p class="text-xs text-slate-400">Filter and inspect issues, candidate proposals, and arbiter rationales</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                    <button onclick="filterIssues('all', this)" class="filter-btn px-3 py-1.5 rounded-lg bg-sky-500 text-white font-medium shadow-sm transition">All (%%TOTAL%%)</button>
+                    <button onclick="filterIssues('vulnerabilities', this)" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-red-400 font-medium border border-slate-700 transition">Vulns (%%VULNS%%)</button>
+                    <button onclick="filterIssues('bugs', this)" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-medium border border-slate-700 transition">Bugs (%%BUGS%%)</button>
+                    <button onclick="filterIssues('dead_code', this)" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-400 font-medium border border-slate-700 transition">Dead Code (%%DEAD%%)</button>
+                    <button onclick="filterIssues('RESOLVED', this)" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-medium border border-slate-700 transition">Resolved (%%RESOLVED%%)</button>
+                </div>
+            </div>
+            <div id="issuesContainer" class="space-y-4">
+                %%ISSUES%%
+            </div>
+        </section>
+
+        <footer class="pt-6 pb-12 border-t border-slate-800 text-center text-xs text-slate-500">
+            <p>Generated automatically by <span class="text-slate-400 font-semibold">consensus-code-repair</span> skill.</p>
+            <p class="mt-1">Pairing <span class="text-slate-400">AUDIT_REPORT.md</span> with interactive visual telemetry.</p>
+        </footer>
+    </div>
+
+    <!-- Chart.js Scripts -->
+    <script>
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 12, padding: 14, font: { size: 11 } } } }
+        };
+
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ["Vulnerabilities", "Logic Bugs", "Dead Code"],
+                datasets: [{ data: %%CAT_DATA%%, backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6'], borderWidth: 0 }]
+            },
+            options: { ...commonOptions, cutout: '68%' }
+        });
+
+        new Chart(document.getElementById('severityChart'), {
+            type: 'bar',
+            data: {
+                labels: ["Critical", "High", "Medium", "Low"],
+                datasets: [{ label: 'Issues Count', data: %%SEV_DATA%%, backgroundColor: ['#dc2626', '#ea580c', '#eab308', '#2563eb'], borderRadius: 6 }]
+            },
+            options: {
+                ...commonOptions,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+                    y: { ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: '#334155' } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('strategyChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ["Alpha (Conservative)", "Beta (Structural)", "Hybrid (Synthesized)", "Fast-Path (Direct)"],
+                datasets: [{ data: %%WIN_DATA%%, backgroundColor: ['#0284c7', '#9333ea', '#10b981', '#64748b'], borderWidth: 0 }]
+            },
+            options: { ...commonOptions, cutout: '68%' }
+        });
+
+        function filterIssues(criteria, button) {
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.remove('bg-sky-500', 'text-white');
+                b.classList.add('bg-slate-800', 'text-slate-300');
+            });
+            button.classList.remove('bg-slate-800', 'text-slate-300');
+            button.classList.add('bg-sky-500', 'text-white');
+
+            document.querySelectorAll('.issue-card').forEach(c => {
+                if (criteria === 'all') {
+                    c.style.display = 'block';
+                } else if (criteria === 'RESOLVED') {
+                    c.style.display = (c.dataset.status === 'RESOLVED') ? 'block' : 'none';
+                } else {
+                    c.style.display = (c.dataset.category === criteria) ? 'block' : 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

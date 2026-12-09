@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Launcher for the ccr engine (consensus-code-repair).
+# Uses a prebuilt binary when present, otherwise builds it once with cargo.
+#   bash <skill-dir>/scripts/ccr scan . scan_findings.json
+set -euo pipefail
+
+SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+for candidate in \
+    "$SKILL_DIR/bin/ccr" "$SKILL_DIR/bin/ccr.exe" \
+    "$SKILL_DIR/target/release/ccr" "$SKILL_DIR/target/release/ccr.exe"; do
+    if [ -x "$candidate" ]; then
+        exec "$candidate" "$@"
+    fi
+done
+
+if ! command -v cargo >/dev/null 2>&1 && [ -x "$HOME/.cargo/bin/cargo" ]; then
+    PATH="$HOME/.cargo/bin:$PATH"
+fi
+if ! command -v cargo >/dev/null 2>&1; then
+    echo "ccr: no prebuilt binary in $SKILL_DIR/bin and cargo is not installed." >&2
+    echo "     Install Rust from https://rustup.rs (or download a release binary into $SKILL_DIR/bin) and retry." >&2
+    exit 127
+fi
+
+echo "ccr: building release binary (first run only)..." >&2
+cargo build --release --quiet --manifest-path "$SKILL_DIR/Cargo.toml" >&2
+if [ -x "$SKILL_DIR/target/release/ccr.exe" ]; then
+    exec "$SKILL_DIR/target/release/ccr.exe" "$@"
+fi
+exec "$SKILL_DIR/target/release/ccr" "$@"

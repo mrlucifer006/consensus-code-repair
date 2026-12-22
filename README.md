@@ -3,13 +3,17 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Rust: 1.85+](https://img.shields.io/badge/Rust-1.85%2B-orange.svg)](https://www.rust-lang.org/tools/install)
 [![CI Status](https://github.com/mrlucifer006/consensus-code-repair/actions/workflows/ci.yml/badge.svg)](https://github.com/mrlucifer006/consensus-code-repair/actions)
+[![Stars](https://img.shields.io/github/stars/mrlucifer006/consensus-code-repair?style=flat&color=f7c948)](https://github.com/mrlucifer006/consensus-code-repair/stargazers)
 [![Agent Skill](https://img.shields.io/badge/Skill-Claude%20%7C%20Antigravity%20%7C%20Agents-blueviolet.svg)](https://github.com/mrlucifer006/consensus-code-repair)
 
 > **Autonomous multi-agent lifecycle for holistic codebase auditing, root-cause fault localization, and consensus-driven remediation, for Python, JavaScript/TypeScript, Dart/Flutter, Java, C and C++.**
 
 Piecemeal bug fixing often leaves systemic vulnerabilities, orphaned code, and structural regressions behind. **Consensus Code Repair** replaces ad-hoc patch cycles with a phase-gated, 5-stage multi-agent pipeline inspired by competitive multi-agent debate ([SWE-Debate](https://arxiv.org/html/2507.23348v1)), adversarial false-positive filtering ([TraceGuard](https://www.computer.org/csdl/proceedings-article/jcc/2026/252600a065/2jdcbKkpa1y)), and trajectory-driven execution guardrails ([AgentGuard](https://arxiv.org/html/2609.16287v1)).
 
-The static engine, **`ccr`**, is a single self-contained Rust binary that scans files in parallel.
+It has two parts:
+
+- **`ccr`**, a single Rust binary that scans files in parallel and keeps the audit ledger and reports.
+- **An agent skill** ([SKILL.md](./SKILL.md)) that guides your AI coding agent through proposing, debating, applying, testing and rolling back fixes. `ccr` records those steps; the agent carries them out.
 
 ---
 
@@ -52,7 +56,7 @@ flowchart TD
   | **Java** | unused imports and private methods, leaks outside try-with-resources, SQL concatenation, deserialization, weak hash/cipher/ECB, trust-all TLS, XXE, `==` on strings |
   | **C / C++** | `gets`/`strcpy`/`sprintf`, format strings, `system`/`popen`, leaks, use-after-free, double free, `new[]`/`delete` mismatch, unused `static` functions, `goto fail` |
 
-- **Every other language** (Go, Kotlin, Rust, C#, Swift, Scala, PHP, Ruby, shell, `.env`, JSON/YAML/TOML/XML) gets hardcoded-secret, private-key and cloud/VCS token detection plus symbol indexing. Android manifests and iOS `Info.plist` are checked for debuggable builds, cleartext traffic and ATS exceptions.
+- **Every other language** (Go, Kotlin, Rust, C#, Swift, Scala, PHP, Ruby, shell, `.env`, JSON/YAML/TOML/XML) gets quoted hardcoded-secret, private-key and cloud/VCS token detection plus symbol indexing. Android manifests and iOS `Info.plist` are checked for debuggable builds, cleartext traffic and ATS exceptions.
 - **Intelligent Blast-Radius Triage**:
   - `FAST_PATH`: Low-severity, isolated dead code referenced by at most one file skips multi-agent debate overhead.
   - `FULL_DEBATE`: All vulnerabilities and bugs trigger dual independent remediation proposals.
@@ -64,14 +68,20 @@ flowchart TD
   - Regression Risk & Caller Compatibility (25%)
   - Web-Verified Standards Compliance (20%)
   - Maintainability & Idiomatic Clarity (15%)
-- **Automatic Rollback Guardrails**: Pre-patch snapshots and automatic reversion on regression test failures, recording persistent constraints to prevent repeated errors.
+- **Rollback Guardrails**: The skill has the agent snapshot code before patching and revert it when regression tests fail. `ccr rollback` marks the issue `REVERTED` and records the lesson so the mistake isn't repeated.
 - **Dual-Surface Reporting**: Machine-readable `audit_report.json`, human-friendly `AUDIT_REPORT.md`, and an interactive dashboard in `AUDIT_REPORT.html` with Chart.js telemetry and a per-language breakdown.
+
+---
+
+## 🧰 Tech Stack
+
+Rust 2021 (MSRV 1.85) with `rayon` for parallel scanning, GitHub Actions CI on Linux, macOS and Windows, and an HTML dashboard that loads Tailwind and Chart.js from a CDN.
 
 ---
 
 ## 📦 Installation
 
-The skill ships its Rust source plus launchers (`scripts/ccr`, `scripts/ccr.cmd`). On first use the launcher builds `ccr` with Cargo (about a minute), or you can drop a prebuilt binary from the [Releases](https://github.com/mrlucifer006/consensus-code-repair/releases) page into `<skill-dir>/bin/`.
+The skill ships its Rust source plus launchers (`scripts/ccr`, `scripts/ccr.cmd`). On first use the launcher builds `ccr` with Cargo (about a minute). To skip that step, put your own prebuilt binary in `<skill-dir>/bin/`.
 
 ### 1. Claude Code (personal skill)
 
@@ -96,7 +106,7 @@ npx skills add mrlucifer006/consensus-code-repair
 
 ### Requirements
 
-- **Rust 1.85+** to build from source ([rustup.rs](https://rustup.rs)). Not needed when using a release binary.
+- **Rust 1.85+** to build from source ([rustup.rs](https://rustup.rs)).
 - On Windows with the GNU toolchain, a MinGW-w64 toolchain (for example WinLibs) must be on `PATH`; the default MSVC toolchain needs the Visual Studio Build Tools.
 
 ---
